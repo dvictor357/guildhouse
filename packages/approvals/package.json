@@ -1,0 +1,9 @@
+{
+  "name": "@covenant-hq/approvals",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@covenant-hq/core": "workspace:*", "@covenant-hq/db": "workspace:*" }
+}

@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.data/
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-*
+test-results/
+playwright-report/
+artifacts/*
+!artifacts/.gitkeep
+.DS_Store
+
+# Private planning files (plans, prompts, task lists). Never published.
+.claude/

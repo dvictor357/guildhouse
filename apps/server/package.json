@@ -1,0 +1,27 @@
+{
+  "name": "@covenant-hq/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "dev": "tsx watch --clear-screen=false src/main.ts",
+    "start": "tsx src/main.ts"
+  },
+  "dependencies": {
+    "@covenant-hq/adapters": "workspace:*",
+    "@covenant-hq/approvals": "workspace:*",
+    "@covenant-hq/core": "workspace:*",
+    "@covenant-hq/db": "workspace:*",
+    "@covenant-hq/meter": "workspace:*",
+    "@covenant-hq/personas": "workspace:*",
+    "@covenant-hq/router": "workspace:*",
+    "@covenant-hq/score": "workspace:*",
+    "@hono/node-server": "^1.19.0",
+    "hono": "^4.10.0",
+    "zod": "^4.6.7"
+  }
+}

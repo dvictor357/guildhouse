@@ -1,0 +1,1 @@
+ALTER TABLE `tasks` ADD `extraction_tiles` integer;

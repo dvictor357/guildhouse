@@ -1,0 +1,52 @@
+{
+  "name": "covenant-hq",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@11.24.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter @covenant-hq/server --filter @covenant-hq/web dev",
+    "typecheck": "tsc -p tsconfig.json",
+    "secret-scan": "node scripts/secret-scan.mjs",
+    "test": "vitest run",
+    "check": "pnpm secret-scan && pnpm lint && pnpm typecheck && pnpm test",
+    "smoke:m0": "tsx scripts/smoke-m0.ts",
+    "seed:demo": "tsx scripts/seed-demo.ts",
+    "build:web": "pnpm --filter @covenant-hq/web build",
+    "smoke": "pnpm build:web && playwright test",
+    "lint": "eslint . --max-warnings 0",
+    "smoke:m2": "tsx scripts/smoke-m2.ts",
+    "live:check": "tsx scripts/live-check.ts",
+    "live:g2": "tsx scripts/live-g2.ts",
+    "live:probe-effort": "tsx scripts/live-probe-effort.ts",
+    "demo:form": "tsx scripts/demo-form.ts",
+    "demo:make-forms": "node scripts/make-demo-forms.mjs"
+  },
+  "devDependencies": {
+    "@covenant-hq/adapters": "workspace:*",
+    "@covenant-hq/approvals": "workspace:*",
+    "@covenant-hq/core": "workspace:*",
+    "@covenant-hq/db": "workspace:*",
+    "@covenant-hq/meter": "workspace:*",
+    "@covenant-hq/personas": "workspace:*",
+    "@covenant-hq/router": "workspace:*",
+    "@covenant-hq/score": "workspace:*",
+    "@covenant-hq/server": "workspace:*",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.64.1",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^24.19.2",
+    "better-sqlite3": "^13.0.3",
+    "eslint": "^10.14.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.72.1",
+    "vite": "^8.3.5",
+    "vitest": "^5.0.5"
+  }
+}

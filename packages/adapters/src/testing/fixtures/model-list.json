@@ -1,0 +1,8 @@
+{
+  "data": [
+    { "id": "gpt-fixture-5", "model": "gpt-fixture-5", "displayName": "GPT Fixture 5", "description": "default", "isDefault": true, "hidden": false, "defaultReasoningEffort": "medium", "supportedReasoningEfforts": [] },
+    { "id": "gpt-fixture-5-mini", "model": "gpt-fixture-5-mini", "displayName": "GPT Fixture 5 mini", "description": "small", "isDefault": false, "hidden": false, "defaultReasoningEffort": "low", "supportedReasoningEfforts": [] },
+    { "id": "gpt-fixture-internal", "model": "gpt-fixture-internal", "displayName": "hidden", "description": "", "isDefault": false, "hidden": true, "defaultReasoningEffort": "low", "supportedReasoningEfforts": [] }
+  ],
+  "nextCursor": null
+}

@@ -1,0 +1,1 @@
+{ "tokenUsage": { "total": { "totalTokens": 1650, "inputTokens": 1200, "cachedInputTokens": 800, "cacheWriteInputTokens": 0, "outputTokens": 400, "reasoningOutputTokens": 50 }, "last": { "totalTokens": 1650, "inputTokens": 1200, "cachedInputTokens": 800, "cacheWriteInputTokens": 0, "outputTokens": 400, "reasoningOutputTokens": 50 }, "modelContextWindow": null } }

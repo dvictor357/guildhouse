@@ -1,0 +1,15 @@
+{
+  "name": "@covenant-hq/score",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@covenant-hq/approvals": "workspace:*",
+    "@covenant-hq/core": "workspace:*",
+    "@covenant-hq/db": "workspace:*"
+  }
+}

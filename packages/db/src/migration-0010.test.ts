@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Dimas Victor
+//
+// M3b: a database created at migration 0009 keeps its quests, which read as free-text quests with no output schema.
+import Database from "better-sqlite3";
+import { drizzle } from "drizzle-orm/better-sqlite3";
+import { migrate } from "drizzle-orm/better-sqlite3/migrator";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, expect, it } from "vitest";
+import { MIGRATIONS_DIR, openDb } from "./client.js";
+import { Store, systemClock } from "./index.js";
+
+const dirs: string[] = [];
+afterEach(() => {
+  for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
+});
+
+function database0009() {
+  const dir = mkdtempSync(join(tmpdir(), "chq-mig10-"));
+  dirs.push(dir);
+  const old = join(dir, "migrations");
+  cpSync(MIGRATIONS_DIR, old, { recursive: true });
+  const journalPath = join(old, "meta", "_journal.json");
+  const journal = JSON.parse(readFileSync(journalPath, "utf8")) as { entries: Array<{ tag: string }> };
+  journal.entries = journal.entries.filter((e) => e.tag < "0010");
+  writeFileSync(journalPath, JSON.stringify(journal));
+  const file = join(dir, "old.sqlite");
+  const sqlite = new Database(file);
+  migrate(drizzle(sqlite), { migrationsFolder: old });
+  sqlite.prepare("INSERT INTO companies (id, slug, name, limit_policy_json, created_at) VALUES ('co_1', 'old', 'Old', ?, 'x')").run(JSON.stringify({ windowShare: 1, dailyTokenCap: null, weeklyTokenCap: null, perTaskTokenCap: 20000 }));
+  sqlite.prepare("INSERT INTO tasks (id, company_id, title, state, idempotency_key, review_mode, created_at, updated_at) VALUES ('tsk_1', 'co_1', 'Old quest', 'queued', 'k1', 'human', 'x', 'x')").run();
+  expect(() => sqlite.prepare("SELECT output_schema_json FROM tasks").get()).toThrow(/no such column/);
+  sqlite.close();
+  return file;
+}
+
+it("upgrades a 0009 database: old quests have no output schema or path", () => {
+  const db = openDb(database0009());
+  const repo = new Store(db, systemClock).forCompany("co_1");
+  expect(repo.getTask("tsk_1")).toMatchObject({ title: "Old quest", reviewMode: "human", outputSchema: null, outputPath: null });
+  db.close();
+});
+
+it("a stored schema outside the subset reads as none, with its path kept, and the listing still works", () => {
+  const db = openDb(database0009());
+  for (const bad of [JSON.stringify({ type: "object", properties: { a: { type: "string", pattern: ".*" } } }), "{not json"]) {
+    db.sqlite.prepare("UPDATE tasks SET output_schema_json = ?, output_path = 'a.json' WHERE id = 'tsk_1'").run(bad);
+    const repo = new Store(db, systemClock).forCompany("co_1");
+    expect(repo.getTask("tsk_1")).toMatchObject({ outputSchema: null, outputPath: "a.json" });
+    expect(repo.listTasks()).toHaveLength(1);
+  }
+  db.close();
+});
