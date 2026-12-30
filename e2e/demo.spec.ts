@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Dimas Victor
+import { openPanels } from "./openPanels.js";
 //
 // M4: the demo's click path (docs/spark/demo.md), end to end in the real UI, against e2e/fake-llama.mjs instead of
 // llama-server. The Guildhouse under test runs the local transport with vision, so the quest goes through the real
@@ -23,6 +24,7 @@ test("demo: post the intake form, review it next to the image with its flags, ap
   const setup = JSON.parse(out.split("\n").find((l) => l.includes('"company"'))!) as { company: string; guild: string };
   const png = readFileSync("docs/spark/demo/demo_intake.png");
   await page.goto("/");
+  await openPanels(page);
   await page.getByTestId("workspace-trigger").click();
   await page.getByTestId("workspace-modal").getByRole("button", { name: new RegExp(setup.guild) }).first().click();
   await page.getByTestId("new-quest").click();

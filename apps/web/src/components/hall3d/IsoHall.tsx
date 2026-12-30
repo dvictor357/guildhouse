@@ -303,12 +303,12 @@ export default function IsoHall(props: IsoHallProps) {
         <color attach="background" args={["#151417"]} />
         <CameraRig room={plan.room} insetRight={props.insetRight} shell={props.shell} focus={focus} userZoom={userZoom} onFit={onFit} />
         <ambientLight intensity={0.43} />
-        <hemisphereLight args={["#fff1d8", "#58515e", 1.28]} />
+        <hemisphereLight args={["#fff1d8", "#58515e", 1.65]} />
         <directionalLight
           castShadow
           position={[plan.room.w + 3, 10, plan.room.d - 2]}
           color="#ffebcd"
-          intensity={1.45}
+          intensity={2.35}
           shadow-mapSize={[1024, 1024]}
           shadow-camera-left={-12}
           shadow-camera-right={12}

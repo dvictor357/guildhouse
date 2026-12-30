@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Dimas Victor
+import { openPanels } from "./openPanels.js";
 //
 // M3a: the hall at 4 and 8 employees, at 1440 and 1024, with and without the drawer and the pixel look.
 // The 4-station room had never been rendered in a browser. Screenshots: test-results/hall/ (HALL_SHOT_DIR).
@@ -74,6 +75,7 @@ test("a company picked while a refresh is still loading stays picked", async ({ 
     await route.continue();
   });
   await page.goto("/");
+  await openPanels(page);
   await page.getByTestId("workspace-trigger").click();
   const buttons = page.getByTestId("workspace-modal").getByRole("button", { name: new RegExp(name) });
   await buttons.last().click();
@@ -93,6 +95,7 @@ for (const headcount of [4, 8]) {
       const company = await fixtureCompany(request, headcount);
       await page.setViewportSize({ width, height });
       await page.goto("/");
+      await openPanels(page);
       await page.getByTestId("workspace-trigger").click();
       await page.getByTestId("workspace-modal").getByRole("button", { name: new RegExp(company) }).first().click();
       await expect(page.getByTestId("employee-list").locator("li")).toHaveCount(headcount);

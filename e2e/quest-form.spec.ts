@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Dimas Victor
+import { openPanels } from "./openPanels.js";
 //
 // The owner posts a quest from the questboard: contract fields reach the API, the tool scope can only narrow the hero's
 // allowlist, and a private input sends its label and hash but never its text.
@@ -29,6 +30,7 @@ test("owner posts a quest with criteria, a narrowed tool scope and shared + priv
   });
 
   await page.goto("/");
+  await openPanels(page);
   await page.getByTestId("workspace-trigger").click();
   await page.getByTestId("workspace-modal").getByRole("button", { name: new RegExp(name) }).first().click();
 
@@ -122,6 +124,7 @@ test("a guild with no heroes cannot post a quest", async ({ page, request }) => 
   const slug = `qempty-${Date.now()}`;
   await request.post("/api/companies", { headers: h, data: { slug, name: `QEmpty ${slug}`, mission: "" } });
   await page.goto("/");
+  await openPanels(page);
   await page.getByTestId("workspace-trigger").click();
   await page.getByTestId("workspace-modal").getByRole("button", { name: new RegExp(`QEmpty ${slug}`) }).first().click();
   await page.getByTestId("new-quest").click();
@@ -142,6 +145,7 @@ test("an image input: a shared one is uploaded as raw bytes, a private one never
   await request.post(`/api/companies/${company.id}/employees`, { headers: h, data: { name: "Ivo", role: "Clerk", persona: { voice: "a", values: "b", dont: "c" }, sprite: { shirt: "#111111", hair: "#222222", skin: "#333333" } } });
 
   await page.goto("/");
+  await openPanels(page);
   await page.getByTestId("workspace-trigger").click();
   await page.getByTestId("workspace-modal").getByRole("button", { name: new RegExp(name) }).first().click();
   // a real PNG to stand in for a scanned form: a capture of the guild hall
@@ -236,6 +240,7 @@ test("a form quest from the questboard: image, expected field count, strips and 
     if (r.method() === "POST" && r.url().endsWith(`/companies/${company.id}/tasks`)) sent.push(r.postData() ?? "");
   });
   await page.goto("/");
+  await openPanels(page);
   await page.getByTestId("workspace-trigger").click();
   await page.getByTestId("workspace-modal").getByRole("button", { name: new RegExp(name) }).first().click();
   await page.getByTestId("new-quest").click();

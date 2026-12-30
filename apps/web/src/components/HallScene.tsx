@@ -80,7 +80,7 @@ export function HallScene(props: HallSceneProps) {
 }
 
 /** A portrait of the in-world mask and regalia, using the Celestial's robe color. */
-function CelestialPortrait({ robe, faceted }: { robe: string; faceted: boolean }) {
+export function CelestialPortrait({ robe, faceted }: { robe: string; faceted: boolean }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 48 48" className="aspect-square w-full">
       <rect width="48" height="48" fill="#27231f" />
@@ -101,9 +101,10 @@ function CelestialPortrait({ robe, faceted }: { robe: string; faceted: boolean }
 }
 
 /** The portrait bar preserves keyboard selection and names every status. */
-export function Roster(props: Pick<HallSceneProps, "employees" | "tasks" | "selectedId" | "onSelect" | "onHover"> & Pick<Insets, "left" | "right" | "top">) {
+export function Roster(props: Pick<HallSceneProps, "employees" | "tasks" | "selectedId" | "onSelect" | "onHover"> & Pick<Insets, "left" | "right" | "top"> & { rail: boolean; bottom: number }) {
   return (
-    <nav aria-label="Celestials" className="pointer-events-none absolute z-[70] pt-1" style={{ left: props.left, right: props.right, top: props.top }}>
+    <nav aria-label="Celestials" className={props.rail ? "roster-rail absolute z-[70]" : "pointer-events-none absolute z-[70] pt-1"} style={{ left: props.left, right: props.rail ? undefined : props.right, top: props.top, bottom: props.rail ? props.bottom : undefined }}>
+      {props.rail && <h2>Celestials <small>{props.employees.length}</small></h2>}
       <ul className="pointer-events-auto flex w-max max-w-full gap-1 overflow-x-auto px-1 py-1" data-testid="employee-list">
         {props.employees.map((e, index) => {
           const v = visualFor(e.status);
@@ -129,7 +130,7 @@ export function Roster(props: Pick<HallSceneProps, "employees" | "tasks" | "sele
                   <span className="absolute right-1 bottom-1 h-2.5 w-2.5 rounded-full border border-slate-950" style={{ background: v.ring }} aria-hidden />
                 </span>
                 <span className="block truncate px-0.5 pt-0.5 text-[11px] leading-4">{e.name}</span>
-                <span className="sr-only" data-testid={`status-${e.name}`}>{v.text}</span>
+                <span className={props.rail ? "hero-state" : "sr-only"} data-testid={`status-${e.name}`}>{v.text}</span>
               </button>
             </li>
           );

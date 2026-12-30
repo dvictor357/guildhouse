@@ -19,9 +19,15 @@ fields again, with the same output file bytes. These are single greedy runs on s
 
 [Run the local demo](docs/spark/demo.md) · [Read the M4 results and hardware notes](docs/spark/m4-demo-run.md)
 
-![Guild Hall with six Celestials, the quest ledger, and the owner inbox](docs/images/guild-hall.png)
+## Guild Hall and Quest Board
 
-_Smooth rendering is the default for new sessions. Pixel mode can be turned on from the hall._
+The simulated preview shows six Celestials in the Lumen Ads guild. Select a portrait to inspect recent work or expand **Quest ledger** to follow individual runs. The Hall opens in smooth mode. Toggle **Pixel mode** in the lower left.
+
+![Guild Hall with six Celestials and seven completed quests in the bottom bar](docs/images/guild-hall.png)
+
+Open **Quest Board** to read a quest letter. Select **Active** to filter out finished, failed and cancelled quests. The seal shows priority. Use **New quest** to assign work to a Celestial.
+
+![Quest Board showing Atlas's high-priority campaign brief and review outcome](docs/images/quest-board.png)
 
 ## Why
 
@@ -130,10 +136,11 @@ The preview uses `.data/guild-preview`; use `make preview PORT=4318` if port 431
 
 ### Guildhouse shell
 
-- The full-viewport guild hall sits behind a left menu, right inbox, and quest ledger. Each surface has a toggle;
+- The full-viewport guild hall sits behind a left menu, right inbox, and quest ledger. All three start collapsed. Each surface has a toggle;
   below 1024px, only one opens at a time. Menu tabs remain accessible over Archives, Persona codex, and Settings.
 - The menu's **Your guild** control opens the workspace picker and new-guild form.
-- Select a portrait in the **Celestials** bar to open agent details. The **Quest ledger** contains the **Questboard** and **Quest log**.
+- Select a portrait in the **Celestials** bar to open agent details. Open **Quest Board** in the bottom bar to browse letters, filter active quests and inspect the assignee, objectives and review mode. The wax seal shows priority.
+- **New quest** opens the posting form. Expand **Quest ledger** for the four task columns and chronological Quest log.
 - During a run, the Quest log records execution milestones such as reading form strips or verifying fields. The hall
   and agent details show the current step while the Celestial is thinking or working.
 - Escape closes a focused surface or dialog and returns focus to its opener. Inbox `j/k/a/r` shortcuts are disabled

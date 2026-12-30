@@ -66,6 +66,8 @@ export interface CatalogPersona {
   bodyChars: number;
 }
 export interface Task {
+  spec: string;
+  acceptanceCriteria: string;
   id: string;
   companyId: string;
   assigneeId: string | null;

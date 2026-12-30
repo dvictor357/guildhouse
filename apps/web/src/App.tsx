@@ -9,7 +9,8 @@ import { DRAWER_WIDTH, EmployeeDrawer } from "./components/EmployeePanel.js";
 import { Inbox } from "./components/Inbox.js";
 import { HallScene, Roster } from "./components/HallScene.js";
 import { QuestModal } from "./components/QuestModal.js";
-import { TaskBoard } from "./components/TaskBoard.js";
+import { QuestBoard } from "./components/QuestBoard.js";
+import { TaskBoard, columnFor } from "./components/TaskBoard.js";
 import { Timeline } from "./components/Timeline.js";
 import { SettingsPanel } from "./components/SettingsPanel.js";
 import { UsagePanel } from "./components/UsagePanel.js";
@@ -82,6 +83,7 @@ export function App() {
   const [tab, setTab] = useState<"hall" | "memory" | "catalog" | "settings">("hall");
   const [live, setLive] = useState<LiveStatus | null>(null);
   const [picking, setPicking] = useState(false);
+  const [board, setBoard] = useState(false);
   const [questing, setQuesting] = useState(false);
   const shell = useShell();
   const toggles = useRef<Partial<Record<Surface, HTMLButtonElement | null>>>({});
@@ -180,9 +182,8 @@ export function App() {
     return labels;
   }, [progressByHero, employees]);
   // "!" badge → the employee's pending item in the Owner Inbox
-  const openInboxFor = (employeeId: string) => {
+  const openItem = (item?: InboxItem) => {
     flushSync(() => shell.set("right", true)); // a collapsed inbox cannot take focus
-    const item = inbox.find((a) => a.proposedBy === employeeId) ?? inbox[0];
     const el = item ? document.getElementById(`inbox-item-${item.id}`) : document.getElementById("owner-inbox");
     el?.click();
     el?.scrollIntoView({ block: "nearest" });
@@ -212,7 +213,12 @@ export function App() {
   const bottomOpen = shell.isOpen("bottom");
   const showRoster = tab === "hall" && (shell.wide || (!leftOpen && !rightOpen && !bottomOpen));
   const hasPortraitBar = showRoster && employees.length > 0;
-  const insets = useMemo(() => hasPortraitBar ? { ...shell.insets, top: TOP_STRIP + 80 } : shell.insets, [hasPortraitBar, shell.insets]);
+  const rail = hasPortraitBar && shell.wide && !leftOpen;
+  const pending = inbox.find(item => item.companyId === companyId);
+  const showReview = showRoster && shell.wide && pending && !leftOpen && !rightOpen && !selected;
+  const insets = useMemo(() => rail ? {
+    ...shell.insets, left: 222, right: showReview ? 222 : shell.insets.right,
+  } : hasPortraitBar ? { ...shell.insets, top: TOP_STRIP + 80 } : shell.insets, [rail, showReview, hasPortraitBar, shell.insets]);
   const narrowSide = "min(320px, 85vw)";
 
   // One full-viewport scene. Everything else is a DOM sibling above it, never a child of the canvas element, so
@@ -230,22 +236,29 @@ export function App() {
           shell={insets}
           onSelect={setSelectedEmployee}
           onHover={setHoveredEmployee}
-          onOpenInbox={openInboxFor}
+          onOpenInbox={(id) => openItem(inbox.find((a) => a.proposedBy === id))}
         />
       </section>
 
-      {tab === "hall" && company && !selected && !leftOpen && !rightOpen && !bottomOpen && (
+      {showRoster && !shell.wide && company && !selected && (
         <div className="hall-caption pointer-events-none absolute inset-x-0 z-[60] text-center">
           <h1>Guild hall</h1>
           <p className="mt-1 truncate px-6 text-sm text-slate-400">{company.name}</p>
         </div>
       )}
-
-      {hasPortraitBar && (
-        <Roster employees={employees} tasks={tasks} selectedId={selectedEmployee} onSelect={setSelectedEmployee} onHover={setHoveredEmployee} left={insets.left} right={insets.right} top={TOP_STRIP} />
+      {showReview && (
+        <aside className="review-note">
+          <h2>◇ Needs review</h2>
+          <p>{pending.kind === "org_plan" ? "Approve guild roster" : pending.summary}</p>
+          <button className="guild-gold" onClick={() => openItem(pending)}>Open inbox →</button>
+        </aside>
       )}
 
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-[210] flex items-center justify-between gap-2" style={{ height: TOP_STRIP, paddingInline: GAP }}>
+      {hasPortraitBar && (
+        <Roster rail={rail} bottom={insets.bottom} employees={employees} tasks={tasks} selectedId={selectedEmployee} onSelect={setSelectedEmployee} onHover={setHoveredEmployee} left={shell.insets.left} right={insets.right} top={TOP_STRIP} />
+      )}
+
+      <header className="hall-header pointer-events-none absolute inset-x-0 top-0 z-[210] flex items-center justify-between gap-2" style={{ height: TOP_STRIP, paddingInline: GAP }}>
         <button
           ref={(el) => {
             toggles.current.left = el;
@@ -262,6 +275,7 @@ export function App() {
           </svg>
           <span className="guild-wordmark">Guildhouse</span>
         </button>
+        <button className="guild-switch pointer-events-auto" aria-haspopup="dialog" onClick={() => { setSelectedEmployee(null); setPicking(true); }}>{company?.name ?? "Choose guild"} ▾</button>
         {usage?.adapter === "mock" && live && !live.requireLive && (
           <span className="guild-chip min-w-0 truncate rounded px-2 py-0.5 text-[11px] text-amber-200" role="status" title="Mock adapter · simulated activity" data-testid="mock-badge">
             Simulated<span className="hidden sm:inline"> · mock adapter</span>
@@ -323,28 +337,37 @@ export function App() {
         style={{ right: GAP, top: TOP_STRIP, bottom: insets.bottom, width: shell.wide ? shell.rightWidth : narrowSide }}
         data-testid="right-drawer"
       >
-        <Inbox items={inbox} onChanged={() => void refresh()} keysActive={rightOpen && !picking && !questing && !selected} />
+        <Inbox items={inbox} onChanged={() => void refresh()} keysActive={rightOpen && !board && !picking && !questing && !selected} />
       </aside>
 
       <section aria-label="Quest ledger" onKeyDown={escCloses("bottom")} className="guild-panel absolute z-[205] flex flex-col overflow-hidden rounded-xl" style={{ left: GAP, right: GAP, bottom: GAP, height: bottomOpen ? (shell.wide ? shell.ledgerHeight : "45vh") : LEDGER_BAR }} data-testid="bottom-drawer">
-        <button
-          ref={(el) => {
-            toggles.current.bottom = el;
-          }}
-          type="button"
-          className="flex shrink-0 items-center justify-between px-3 text-left text-xs"
-          style={{ height: LEDGER_BAR }}
-          aria-expanded={bottomOpen}
-          aria-controls="guild-ledger"
-          data-testid="ledger-toggle"
-          onClick={() => shell.set("bottom", !bottomOpen)}
-        >
-          <span>Quest ledger</span>
-          <span aria-hidden>{bottomOpen ? "▾" : "▴"}</span>
-        </button>
+        <div className="guild-dock">
+          <button
+            ref={(el) => {
+              toggles.current.bottom = el;
+            }}
+            type="button"
+            className="flex shrink-0 items-center justify-between px-3 text-left text-xs"
+            style={{ height: LEDGER_BAR }}
+            aria-expanded={bottomOpen}
+            aria-controls="guild-ledger"
+            data-testid="ledger-toggle"
+            onClick={() => shell.set("bottom", !bottomOpen)}
+          >
+            <span>Quest ledger</span>
+            <span aria-hidden>{bottomOpen ? "▾" : "▴"}</span>
+          </button>
+          <button className="board-trigger" onClick={() => setBoard(true)} aria-haspopup="dialog">⚔ Quest Board</button>
+          <div className="quest-counts">
+            {(["queued", "running", "blocked", "done"] as const).map((state) => (
+              <span key={state}>{tasks.filter(t => columnFor(t.state) === state).length} {state}</span>
+            ))}
+          </div>
+          {companyId && <button className="guild-gold" data-testid="new-quest" onClick={() => setQuesting(true)}>+ New quest</button>}
+        </div>
         <div id="guild-ledger" hidden={!bottomOpen} className={`min-h-0 flex-1 gap-2 px-3 pb-3 ${bottomOpen ? "grid grid-cols-1 overflow-y-auto sm:grid-cols-2" : ""}`}>
           <div className="min-h-[120px] min-w-0 rounded-md border border-slate-800 p-2">
-            <TaskBoard tasks={tasks} names={names} onNewQuest={companyId ? () => setQuesting(true) : undefined} />
+            <TaskBoard tasks={tasks} names={names} />
           </div>
           <div className="min-h-[120px] min-w-0 rounded-md border border-slate-800 p-2">
             <Timeline events={companyEvents} names={names} />
@@ -364,8 +387,18 @@ export function App() {
         {selected && companyId && <EmployeeDrawer key={selected.id} name={selected.name} companyId={companyId} employeeId={selected.id} status={selected.status} progressLabel={activeProgress.get(selected.id)} version={version} onClose={closeDrawer} />}
       </div>
 
-      {questing && companyId && <QuestModal companyId={companyId} employees={employees} onCreated={() => void refresh()} onClose={() => setQuesting(false)} />}
-      {picking && <WorkspaceModal companies={portfolio} selectedId={companyId} onSelect={(id) => (setCompanyId(id), setSelectedEmployee(null), setPicking(false))} onClose={() => setPicking(false)} />}
+      {board && <QuestBoard key={companyId} guild={company?.name} tasks={tasks} employees={employees} onClose={() => setBoard(false)} onNew={companyId ? () => setQuesting(true) : undefined} />}
+      {questing && companyId && <QuestModal companyId={companyId} employees={employees} onCreated={() => { setBoard(false); void refresh(); }} onClose={() => setQuesting(false)} />}
+      {picking && <WorkspaceModal companies={portfolio} selectedId={companyId} onSelect={(id) => {
+        if (id !== companyId) {
+          companyRef.current = id;
+          setTasks([]);
+          setEmployees([]);
+          setCompanyId(id);
+        }
+        setSelectedEmployee(null);
+        setPicking(false);
+      }} onClose={() => setPicking(false)} />}
     </div>
   );
 }

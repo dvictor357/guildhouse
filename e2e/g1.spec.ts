@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Dimas Victor
+import { openPanels } from "./openPanels.js";
 //
 // Gate G1 (PLAN §16): seed Lumen Ads → edit a persona → approve org → 6 sprites → one label idle → working → done
 // → panel tokens equal DB sum → mock window 80% → inbox warning + low-priority task stays queued
@@ -56,6 +57,7 @@ async function watchStatus(page: Page, name: string, until: string, timeoutMs = 
 
 test("G1: Lumen Ads end-to-end on the mock adapter", async ({ page, request }) => {
   await page.goto("/");
+  await openPanels(page);
   await page.getByTestId("workspace-trigger").click();
   await expect(page.getByTestId("company-lumen-ads")).toBeVisible();
   await page.keyboard.press("Escape");
@@ -157,6 +159,7 @@ test("API rejects mutations without the UI token or from a foreign Origin", asyn
 
 test("blocked task: owner unblocks it from the inbox with a note, it runs to done", async ({ page, request }) => {
   await page.goto("/");
+  await openPanels(page);
   const companyId = (await (await request.get("/api/companies")).json())[0].id as string;
   const bayu = (await (await request.get(`/api/companies/${companyId}/employees`)).json()).find((e: { name: string }) => e.name === "Orion");
   // high priority so it runs under the 80% guard left by G1; the token cap blocks it before the run
@@ -187,6 +190,7 @@ test("reduced motion: hall still shows every status as text", async ({ browser }
   const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1720, height: 960 } });
   const page = await ctx.newPage();
   await page.goto("/");
+  await openPanels(page);
   await expect(page.locator('[data-testid^="status-"]')).toHaveCount(6);
   await expect(page.getByTestId("hall")).toHaveAttribute("data-reduced-motion", "true");
   await expect(page.locator('[data-testid^="anchor-"]')).toHaveCount(6); // hall still renders

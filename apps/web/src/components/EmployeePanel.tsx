@@ -282,7 +282,7 @@ export function EmployeeDrawer({ name, onClose, ...panel }: EmployeePanelProps &
       tabIndex={-1}
       data-testid="employee-drawer"
       style={{ width: DRAWER_WIDTH }}
-      className="guild-panel drawer-in pointer-events-auto absolute bottom-0 right-0 top-0 z-[220] max-w-[85%] overflow-y-auto rounded-xl outline-none"
+      className="guild-panel drawer-in pointer-events-auto absolute bottom-0 right-0 top-3 z-[220] max-w-[85%] overflow-y-auto rounded-xl outline-none"
     >
       <EmployeePanel {...panel} onClose={onClose} />
     </div>

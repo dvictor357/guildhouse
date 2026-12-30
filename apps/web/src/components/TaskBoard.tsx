@@ -30,16 +30,11 @@ const CARD: Record<Column, string> = {
 };
 const HEAD: Record<Column, string> = { queued: "text-slate-300", running: "text-sky-300", blocked: "text-red-400", done: "text-emerald-400" };
 
-export function TaskBoard({ tasks, names, onNewQuest }: { tasks: Task[]; names: Map<string, string>; onNewQuest?: () => void }) {
+export function TaskBoard({ tasks, names }: { tasks: Task[]; names: Map<string, string> }) {
   return (
     <section aria-label="Tasks" className="flex h-full min-w-0 flex-col" data-testid="task-list">
       <div className="mb-2 flex items-center justify-between">
         <h2 className="guild-heading">Questboard</h2>
-        {onNewQuest && (
-          <button type="button" className="min-h-7 rounded-md border border-amber-500/45 px-2 text-[11px] text-amber-200" onClick={onNewQuest} data-testid="new-quest">
-            + New quest
-          </button>
-        )}
       </div>
       <div className="grid min-h-0 flex-1 grid-cols-4 gap-1">
         {COLUMNS.map((col) => {

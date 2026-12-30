@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Dimas Victor
+import { openPanels } from "./openPanels.js";
 //
 // A2 in the real UI, on the mock adapter: the owner reviews a quest from the inbox. Rejecting takes a reason and sends
 // it back to the hero; accepting closes it and approves no external action, which keeps its own card and its flag.
@@ -23,6 +24,7 @@ test("owner rejects with a reason, the hero reworks, the owner accepts; the exte
   const taskId = ((await created.json()) as { id: string }).id;
 
   await page.goto("/");
+  await openPanels(page);
   const card = page.locator('[data-testid="inbox-item"][data-kind="decision"]', { hasText: "Review: Launch post" });
   await expect(card).toBeVisible();
   await card.click();
@@ -91,6 +93,7 @@ test("the review card shows a shared image input as a same-origin thumbnail that
   const taskId = ((await created.json()) as { id: string }).id;
 
   await page.goto("/");
+  await openPanels(page);
   const card = page.locator('[data-testid="inbox-item"][data-kind="decision"]', { hasText: "Review: Digitize the scan" });
   await expect(card).toBeVisible();
   await card.click();

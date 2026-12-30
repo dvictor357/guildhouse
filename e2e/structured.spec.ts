@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Dimas Victor
+import { openPanels } from "./openPanels.js";
 //
 // M3b in the real UI. The e2e server runs the mock adapter, which cannot hold an answer to a schema, so these specs take a
 // real review card and give it the structured-output check the local transport would attach (the server side is covered
@@ -26,6 +27,7 @@ async function cardWith(page: Page, request: APIRequestContext, title: string, s
     await route.fulfill({ response: res, json: items });
   });
   await page.goto("/");
+  await openPanels(page);
   const card = page.locator('[data-testid="inbox-item"][data-kind="decision"]', { hasText: `Review: ${title}` });
   await expect(card).toBeVisible();
   await card.click();

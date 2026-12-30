@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Dimas Victor
+import { openPanels } from "./openPanels.js";
 //
 // M3b: the owner approves one post_social in the real UI. The card shows exactly what will run, the `a` key does not
 // run it, the draft lands in the outbox and nothing is sent. Screenshots: test-results/g3/.
@@ -18,6 +19,7 @@ test("approve one post_social: exact action on the card, draft in the outbox, re
   const rani = (await (await request.post(`/api/companies/${c.id}/employees`, { headers, data: { name: "Rani", role: "Writer", persona: { voice: "plain", values: "care", dont: "rush" }, sprite: { shirt: "#336699", hair: "#222222", skin: "#c0a080" } } })).json()) as { id: string };
 
   await page.goto("/");
+  await openPanels(page);
   await page.getByTestId("workspace-trigger").click();
   await page.getByTestId("workspace-modal").getByRole("button", { name: /G3 Co/ }).first().click();
   await page.getByTestId("sprite-Rani").click();
@@ -98,6 +100,7 @@ async function heldSave(page: Page, request: APIRequestContext, name: string) {
   const bump = () => request.patch(`/api/companies/${c.id}`, { headers, data: { mission: `bump ${++bumps}` } });
 
   await page.goto("/");
+  await openPanels(page);
   await page.getByTestId("workspace-trigger").click();
   await page.getByTestId("workspace-modal").getByRole("button", { name: new RegExp(`${name} Co`) }).first().click();
   // The title changes with the pick, but the roster stays the last company's until its read lands, and a seeded employee

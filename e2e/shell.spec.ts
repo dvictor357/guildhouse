@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Dimas Victor
+import { openPanels } from "./openPanels.js";
 //
 // The Guildhouse shell: surfaces over a full-viewport scene. UI input must never move the camera, a key must never
 // decide an inbox item the owner cannot see, and small screens always keep some of the scene in view.
@@ -33,6 +34,7 @@ const zoomOf = (page: Page) => page.getByTestId("hall-canvas").getAttribute("dat
 test("wheel and drag over any surface leave the camera alone; over the free area the wheel still zooms", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
+  await openPanels(page);
   await expect(page.getByTestId("hall-canvas")).not.toHaveAttribute("data-zoom", "");
   const before = await zoomOf(page);
   for (const id of ["left-menu", "right-drawer", "bottom-drawer"]) {
@@ -55,6 +57,7 @@ test("every surface floats clear of the viewport edges and of its neighbours, op
   const gap = 12;
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
+  await openPanels(page);
   await expect(page.getByTestId("left-menu")).toBeVisible();
   const box = async (id: string) => (await page.getByTestId(id).boundingBox())!;
   const left = await box("left-menu");
@@ -80,6 +83,7 @@ test("inbox keys do nothing while the drawer is collapsed or a dialog is up, and
   await page.setViewportSize({ width: 1440, height: 900 });
   const { id, name } = await companyWithPlan(request);
   await page.goto("/");
+  await openPanels(page);
   await expect(page.getByTestId("inbox-item").first()).toBeVisible();
   const total = async () => ((await (await request.get("/api/inbox")).json()) as unknown[]).length;
   // A new company's first scheduler tick (every 250ms) can add its limit card: count after that, not before.
@@ -116,6 +120,7 @@ test("inbox keys do nothing while the drawer is collapsed or a dialog is up, and
 test("every surface opens and closes by keyboard; Esc collapses and returns focus to the toggle", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
+  await openPanels(page);
   for (const [toggle, surface] of [
     ["menu-toggle", "left-menu"],
     ["inbox-toggle", "right-drawer"],
@@ -150,6 +155,7 @@ test("workspace modal traps focus, closes on Esc and backdrop, and picks a guild
   await page.setViewportSize({ width: 1440, height: 900 });
   const { name } = await companyWithPlan(request);
   await page.goto("/");
+  await openPanels(page);
   const trigger = page.getByTestId("workspace-trigger");
   await expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
   await trigger.click();
@@ -232,6 +238,7 @@ test("mobile tabs leave the menu and inbox usable above their content", async ({
 test("the mock adapter is labelled as simulated; labels use the guild vocabulary", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
+  await openPanels(page);
   await expect(page.getByTestId("mock-badge")).toContainText("Simulated");
   await expect(page).toHaveTitle("Guildhouse");
   await expect(page.getByTestId("task-list")).toContainText("Questboard");

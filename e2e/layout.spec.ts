@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Dimas Victor
+import { openPanels } from "./openPanels.js";
 //
 // Shell layout: the scene fills the viewport, the free area between the surfaces is the hero, the employee drawer
 // opens in that area (never over the inbox), the pixel look toggles, and wheel zoom stays clamped.
@@ -35,6 +36,7 @@ for (const [width, height] of [
     await ensureEmployees(request);
     await page.setViewportSize({ width, height });
     await page.goto("/");
+    await openPanels(page);
     await expect(page.locator('[data-testid^="anchor-"]')).toHaveCount(6);
     await noHorizontalScroll(page);
 
@@ -86,6 +88,7 @@ for (const [width, height] of [
 test("pixel look toggles on and off (and is remembered)", async ({ page, request }) => {
   await ensureEmployees(request);
   await page.goto("/");
+  await openPanels(page);
   const hall = page.getByTestId("hall-canvas");
   const toggle = page.getByTestId("pixel-toggle");
   await expect(page.locator('[data-testid^="anchor-"]')).toHaveCount(6);
@@ -118,6 +121,7 @@ test("pixel look toggles on and off (and is remembered)", async ({ page, request
 test("wheel zoom changes the zoom and stays clamped", async ({ page, request }) => {
   await ensureEmployees(request);
   await page.goto("/");
+  await openPanels(page);
   const hall = page.getByTestId("hall-canvas");
   await expect(page.locator('[data-testid^="anchor-"]')).toHaveCount(6);
   await expect(hall).not.toHaveAttribute("data-zoom", "");
@@ -143,4 +147,36 @@ test("wheel zoom changes the zoom and stays clamped", async ({ page, request }) 
   const refit = await num("data-zoom");
   expect(refit).toBeGreaterThan(await num("data-zoom-min"));
   expect(refit).toBeLessThan(await num("data-zoom-max"));
+});
+
+test("compact hall and quest letters on desktop and mobile", async ({ page, request }) => {
+  await ensureEmployees(request);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.getByTestId("left-menu")).toBeHidden();
+  await expect(page.getByTestId("right-drawer")).toBeHidden();
+  await expect(page.getByTestId("task-list")).toBeHidden();
+  const trigger = page.getByRole("button", { name: /Quest Board/ });
+  await expect(page.getByTestId("hall-canvas")).not.toHaveAttribute("data-zoom", "");
+  await expect(page.getByTestId("employee-list").locator("li")).toHaveCount(6);
+  await expect(page.locator('[data-testid^="anchor-"]')).toHaveCount(6);
+  await page.screenshot({ path: "test-results/hall-focus.png" });
+  await trigger.click();
+  const board = page.getByRole("dialog", { name: "Quest Board" });
+  await expect(board).toBeFocused();
+  await board.getByRole("button", { name: /Active/ }).click();
+  await board.getByRole("button", { name: /All/ }).click();
+  const letter = board.locator(".notices button").nth(1);
+  await letter.click();
+  await expect(board.locator("article h3")).toHaveText(await letter.locator("strong").innerText());
+  await page.screenshot({ path: "test-results/board.png" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await board.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.screenshot({ path: "test-results/board-mobile.png" });
+  await board.getByRole("button", { name: /New quest/ }).click();
+  await expect(page.getByTestId("quest-modal")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(board).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
 });

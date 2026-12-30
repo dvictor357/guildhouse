@@ -6,8 +6,8 @@ import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 export type Surface = "left" | "right" | "bottom";
 
 /** Height of the strip that holds the menu and inbox toggles, the mock badge, and nothing of the room. */
-export const TOP_STRIP = 44;
-export const LEDGER_BAR = 32;
+export const TOP_STRIP = 56;
+export const LEDGER_BAR = 52;
 /** Clear space around every surface, so each floats over the scene as its own island. */
 export const GAP = 12;
 const LEDGER_HEIGHT = 232;
@@ -43,7 +43,7 @@ export interface Shell {
 export function useShell(): Shell {
   const wide = useMedia("(min-width: 1024px)");
   const xl = useMedia("(min-width: 1280px)");
-  const [wideOpen, setWideOpen] = useState<Record<Surface, boolean>>({ left: true, right: true, bottom: true });
+  const [wideOpen, setWideOpen] = useState<Record<Surface, boolean>>({ left: false, right: false, bottom: false });
   const [narrowOpen, setNarrowOpen] = useState<Surface | null>(null);
 
   const isOpen = useCallback((s: Surface) => (wide ? wideOpen[s] : narrowOpen === s), [wide, wideOpen, narrowOpen]);

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Dimas Victor
+import { openPanels } from "./openPanels.js";
 //
 // M2: the Memory tab shows an approved decision and the one it superseded (decided by the owner in the
 // inbox), claims link to their immutable source, and "why did we decide X?" finds the chain.
@@ -32,6 +33,7 @@ test("Memory tab: approved + superseded decision, claim → source, why-search",
 
   // the owner approves the superseding decision in the inbox UI
   await page.goto("/");
+  await openPanels(page);
   const item = page.getByTestId("inbox-item").filter({ hasText: "Decision: Ad budget split v2" });
   await item.click();
   await item.getByTestId("approve-btn").click();
